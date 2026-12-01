@@ -16,9 +16,10 @@ env/
 .ipynb_checkpoints/
 */.ipynb_checkpoints/
 
-# Editores / IDE
+# Editores / IDE / Agentes locales
 .vscode/
 .idea/
+.agents/
 *.swp
 *.swo
 
