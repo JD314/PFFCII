@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bitácora de Análisis — Cuatro Noches para Contar Mosquitos</title>
+  <title>Bitácora Completa — Cuatro Noches para Contar Mosquitos</title>
   <link rel="icon" type="image/png" href="assets/mosquito_log.png" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -17,12 +17,12 @@
         <span>Bitácora: Mosquitos en el Pacífico</span>
       </a>
       <nav class="nav-links" aria-label="Secciones principales">
-        <a href="#decisiones">Decisiones</a>
-        <a href="#recorrido">Qué hice</a>
+        <a href="#ciclo1">Ciclo 1: Inicio</a>
+        <a href="#mosquitos">Especies</a>
+        <a href="#ciclo2">Ciclo 2: EDA</a>
         <a href="#mapa">Mapa</a>
         <a href="#hipotesis">Hipótesis</a>
-        <a href="#pruebas">Qué probé</a>
-        <a href="#modelo">Modelo</a>
+        <a href="#ciclo3">Ciclo 3: Modelos</a>
         <a href="#conclusiones">Conclusiones</a>
         <button class="theme-toggle" id="themeToggle" type="button">Claro / Oscuro</button>
       </nav>
@@ -36,12 +36,12 @@
       <div class="hero-head">
         <img src="assets/mosquito_log.png" alt="Emblema de mosquito Anopheles" class="hero-logo" />
         <div>
-          <span class="eyebrow">Bitácora de Análisis y Modelado · Pacífico Colombiano (2021–2023)</span>
+          <span class="eyebrow">Bitácora Completa del Proyecto · Pacífico Colombiano (2021–2023)</span>
           <h1>Cuatro noches para contar mosquitos</h1>
         </div>
       </div>
       <p class="hero-lead">
-        Esta página resume en formato de bitácora todo mi recorrido con los datos de capturas de mosquitos <em>Anopheles</em> del Instituto Nacional de Salud (Ahumada et al., 2023). Empieza con lo que yo pensaba antes de ver los registros, muestra cómo audité y exploré el archivo completo, documenta las hipótesis que abrí en el camino y cierra con un modelo global probado con honestidad sobre campañas futuras.
+        Esta página recoge en primera persona todo mi recorrido a lo largo de los tres ciclos del reto: desde mis consideraciones biológicas y mi modelo inicial antes de abrir cualquier dato (<strong>Ciclo 1</strong>), pasando por mi hoja de campo, la auditoría de calidad y la exploración completa de los registros del INS (<strong>Ciclo 2</strong>), las preguntas e hipótesis abiertas en campo, hasta el entrenamiento de todos los modelos predictivos globales comparados directamente contra un enfoque limitado solo a Cheté (<strong>Ciclo 3</strong>).
       </p>
 
       <div class="kpi-grid">
@@ -51,11 +51,11 @@
         </div>
         <div class="kpi-card accent-2">
           <div class="kpi-value">229,394</div>
-          <div class="kpi-label">Hembras <em>Anopheles</em> registradas (2021–2023)</div>
+          <div class="kpi-label">Hembras <em>Anopheles</em> registradas (ene 2021 – mar 2023)</div>
         </div>
         <div class="kpi-card accent-3">
-          <div class="kpi-value">MAE 111.1</div>
-          <div class="kpi-label">Error medio en prueba ciega 2023 (−26.5% vs. inicial)</div>
+          <div class="kpi-value">MAE 61.0 / 111.1</div>
+          <div class="kpi-label">Modelo Global en Cheté (n=6) y en todo 2023 (n=114)</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-value">86.0%</div>
@@ -64,171 +64,400 @@
       </div>
     </div>
 
-    <!-- 1. Decisiones Fundamentales -->
-    <section id="decisiones">
-      <div class="section-tag">01 · Punto de partida</div>
-      <h2>Mis decisiones fundamentales (y lo que cambié en el camino)</h2>
+    <!-- ================================================================== -->
+    <!-- CICLO 1: ANTES DE EMPACAR (BIOLOGÍA + DENTRO/FUERA + MODELO INICIAL) -->
+    <!-- ================================================================== -->
+    <section id="ciclo1">
+      <div class="section-tag">Ciclo 1 · Antes de empacar (sin ver los datos)</div>
+      <h2>Consideraciones biológicas, hipótesis previas y mi modelo inicial</h2>
       <p>
-        Antes de correr modelos, dejé claras tres decisiones que guían todo el análisis. También anoté qué cambié cuando los datos reales me mostraron que mi idea original se quedaba corta.
+        Antes de tocar el archivo del Instituto Nacional de Salud, me senté a pensar con criterios biológicos y operativos cuántos mosquitos <em>Anopheles</em> podríamos traer tras cuatro noches de captura en temporada de lluvias. De ese estimado dependía cuántos frascos empacar, cuánta sílica gel llevar y cuántas horas de laboratorio apartar.
       </p>
 
+      <h3>A. Consideraciones biológicas iniciales: ¿pican más adentro o afuera de la casa?</h3>
       <div class="cards-3">
         <div class="card">
-          <div class="card-title"><span class="badge">Decisión 1</span> Qué es una observación</div>
-          <p>
-            Cada fila del archivo original solo muestra una especie cuando hubo capturas. Por eso agrupé por <strong><code>eventID</code></strong>: cada observación es <strong>una vivienda fija durante una campaña mensual</strong> (<code>879</code> eventos), con su esfuerzo real y los ceros reconstruidos para las tres especies.
-          </p>
+          <div class="card-title"><span class="badge">Ritmo nocturno</span> Horas efectivas de picadura</div>
+          <ul>
+            <li><strong>18:00 – 20:00 h (crepúsculo):</strong> cae la luz, sube la humedad y se dispara el vuelo de búsqueda de sangre.</li>
+            <li><strong>20:00 – 00:00 h:</strong> actividad alta y sostenida; sumada al crepúsculo suele concentrar <strong>60%–80%</strong> de las capturas nocturnas.</li>
+            <li><strong>00:00 – 06:00 h:</strong> la actividad cae bastante en la madrugada, con un leve repunte antes del amanecer.</li>
+          </ul>
         </div>
         <div class="card">
-          <div class="card-title"><span class="badge b2">Decisión 2</span> Qué voy a predecir</div>
-          <p>
-            El <strong>total de mosquitos por vivienda y campaña</strong> con su <strong>rango de incertidumbre al 80% (P10–P90)</strong>. Para no mezclar abundancia con duración, predigo <code>log(1 + tasa_persona_hora)</code> y multiplico por las <code>persona_horas</code> planeadas antes de viajar.
-          </p>
+          <div class="card-title"><span class="badge b2">Adentro vs. Afuera</span> Endofagia frente a exofagia</div>
+          <ul>
+            <li><strong>Afuera (peridomicilio / exofagia):</strong> predomina más temprano (<strong>18:00–21:00 h</strong>), cuando la gente sigue en patios y corredores.</li>
+            <li><strong>Adentro (intradomicilio / endofagia):</strong> aparece con un desfase de 1 a 2 horas (después de las <strong>21:00–22:00 h</strong>), al recogerse las familias a dormir.</li>
+            <li><strong>Efecto de insecticidas y toldillos:</strong> producen <em>excito-repelencia</em>, empujando a los mosquitos a picar más afuera y más temprano.</li>
+          </ul>
         </div>
         <div class="card">
-          <div class="card-title"><span class="badge b3">Decisión 3</span> Cómo sé si funciona</div>
-          <p>
-            Reservé todo <strong>2023 (<code>114</code> eventos)</strong> como prueba ciega temporal, sin tocarlo durante el entrenamiento (<code>2021–2022</code>). Un modelo sirve si supera mi estimación inicial y un baseline simple en <strong>MAE</strong> y <strong>RMSE</strong>, y si su banda P10–P90 cubre cerca del 80% de los casos futuros.
-          </p>
+          <div class="card-title"><span class="badge b3">Entorno local</span> Criaderos, animales y fatiga</div>
+          <ul>
+            <li><strong>Criaderos y vuelo:</strong> las hembras vuelan típicamente de <strong>500 m a 1.5 km</strong>, pero en lluvias abundan pozas ribereñas a <strong>10–150 m</strong> de las casas.</li>
+            <li><strong>Animales domésticos:</strong> muy cerca (<code>&lt; 20 m</code>) pueden atraer más mosquitos al patio; más lejos (<code>&gt; 30–50 m</code>) actúan como barrera (<em>zooprofilaxis</em>).</li>
+            <li><strong>Fatiga del equipo:</strong> planeé inicialmente <strong>6 h/noche (18:00–00:00)</strong> para equilibrar capturas y cansancio.</li>
+          </ul>
         </div>
       </div>
 
-      <h3>Lo que cambié sobre la marcha y por qué</h3>
+      <h3>B. Mi modelo matemático inicial y los supuestos</h3>
+      <p>
+        Representé una campaña de <strong>3 viviendas por noche durante 4 noches</strong> (<code>12 casas-noche</code>) con <strong>2 colectores por vivienda</strong> (uno adentro y uno afuera) durante 6 horas. Modelé la actividad nocturna con dos curvas Beta sobre 12 horas: afuera <code>Beta(2, 5)</code> (cubre <strong>89.06%</strong> en las primeras 6 horas) y adentro <code>Beta(3, 4)</code> (cubre <strong>65.62%</strong>).
+      </p>
+
+      <div class="formula-box">
+        Total = 12 casas-noche × N_local × theta × ( p_peri × 0.8906 + p_intra × 0.6562 )
+      </div>
+
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Qué pensaba al inicio</th>
-              <th>Qué decidí cambiar</th>
-              <th>Por qué tomé esa decisión</th>
+              <th>Parámetro inicial</th>
+              <th>Distribución</th>
+              <th>Mínimo</th>
+              <th>Más probable</th>
+              <th>Máximo</th>
+              <th>Justificación antes de ver datos</th>
             </tr>
           </thead>
           <tbody>
-            <tr class="row-highlight">
-              <td>Trabajar y modelar solo con <strong>Cheté</strong> (44 eventos).</td>
-              <td>Mantener Cheté como contraste, pero <strong>modelar todo el dataset (879 eventos)</strong>.</td>
-              <td>44 eventos son apenas el 5% de los datos (solo 6 en 2023): no alcanzan para ver estacionalidad ni validar con confianza.</td>
+            <tr>
+              <td><strong><code>N_local</code></strong> (hembras cerca de cada casa)</td>
+              <td>Triangular</td>
+              <td>200</td>
+              <td>500</td>
+              <td>1,200</td>
+              <td>Pool local (50–100 m) favorecido por lluvias y ribera.</td>
             </tr>
             <tr>
-              <td>Jornadas de 6 horas y casas parecidas entre sí.</td>
-              <td>Usar el esfuerzo real de 12–14 h (<code>persona_horas</code>) e incluir la vivienda (<code>sitio</code>).</td>
-              <td>En <code>eml.xml</code> comprobé que trabajan toda la noche con 2 colectores y que dos casas vecinas difieren hasta 6.6×.</td>
+              <td><strong><code>theta</code></strong> (fracción buscando sangre esa noche)</td>
+              <td>Triangular</td>
+              <td>0.25</td>
+              <td>0.35</td>
+              <td>0.50</td>
+              <td>Inverso del ciclo entre picaduras (2 a 4 días).</td>
             </tr>
             <tr>
-              <td>Explicar Cheté y Coteje como un gradiente ecológico probado.</td>
-              <td>Dejarlo estrictamente como una <strong>hipótesis exploratoria</strong>.</td>
-              <td>Solo hay 2 localidades por encima de 18 km y ningún dato directo de criaderos, salinidad o cobertura vegetal.</td>
+              <td><strong><code>p_peri</code></strong> (eficiencia afuera)</td>
+              <td>Triangular</td>
+              <td>0.04</td>
+              <td>0.10</td>
+              <td>0.18</td>
+              <td>Mayor exposición y atracción al aire libre.</td>
             </tr>
             <tr>
-              <td>Poner todas las gráficas interactivas en Plotly.</td>
-              <td>Dejar <strong>solo el mapa OpenStreetMap interactivo</strong> y el resto estático con mi paleta.</td>
-              <td>El zoom accidental al desplazarse por tantas gráficas incomoda; un solo mapa fluido aporta valor sin saturar.</td>
+              <td><strong><code>p_intra</code></strong> (eficiencia adentro)</td>
+              <td>Triangular</td>
+              <td>0.02</td>
+              <td>0.06</td>
+              <td>0.12</td>
+              <td>Menor por barreras físicas de la casa y repelencia.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Al correr <strong>100,000 simulaciones Monte Carlo</strong>, llegué a una estimación central de <strong>359.3 mosquitos</strong> (base con modas: <code>269.7</code>; rango P5–P95: <strong>168.9 a 697.0</strong>; tasa equivalente: <strong>1.25 mosq/persona-hora</strong>). Para esa cifra sugerí llevar <strong>400 a 750 viales</strong>, <strong>1.5 kg de sílica gel</strong> y reservar <strong>18 a 58 horas de laboratorio</strong>. El análisis de sensibilidad OAT dejó claro cuál era el supuesto más riesgoso: <strong><code>N_local</code></strong> (mueve el resultado en <strong>539.4 mosquitos</strong>), seguido de <code>p_peri</code> (261.8), <code>theta</code> (192.7) y <code>p_intra</code> (137.8).
+      </p>
+
+      <figure class="figure-card">
+        <img src="assets/charts/01_estimacion_montecarlo_tornado.png" alt="Simulación Monte Carlo y diagrama de Tornado OAT" loading="lazy" />
+        <figcaption class="figure-caption">
+          <span><strong>Figura 1.</strong> Distribución Monte Carlo de mi estimación inicial (izquierda) y análisis de sensibilidad OAT mostrando que <code>N_local</code> domina la incertidumbre (derecha).</span>
+          <span class="zoom-hint">Clic para ampliar</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- ESPECIES DE MOSQUITOS: QUÉ CAMBIÉ Y QUÉ DEJÉ                       -->
+    <!-- ================================================================== -->
+    <section id="mosquitos">
+      <div class="section-tag">Del supuesto biológico a las especies reales</div>
+      <h2>Los tres mosquitos del estudio: qué cambié y qué dejé</h2>
+      <p>
+        Antes de abrir los datos yo hablaba de «<em>Anopheles</em>» como si fuera un grupo uniforme. Al explorar el archivo del INS vi que todas las capturas se reparten entre <strong>tres especies concretas</strong> con distribuciones espaciales muy distintas:
+      </p>
+
+      <div class="species-grid">
+        <article class="species-card">
+          <img src="assets/species/anopheles.jpeg" alt="Ejemplar de Anopheles (representando Anopheles neivai)" loading="lazy" />
+          <div class="species-body">
+            <h4><em>Anopheles neivai</em> (<em>s.s.</em>)</h4>
+            <div class="species-stat">194,356 capturas · 84.7% del dataset global</div>
+            <p>
+              Es el vector ampliamente dominante en la mayoría de localidades del litoral Pacífico (Guapi, Santa Bárbara y franja costera de Timbiquí), pero apenas representa el <strong>1.7%</strong> en Cheté y <strong>0.1%</strong> en Coteje.
+            </p>
+          </div>
+        </article>
+
+        <article class="species-card">
+          <img src="assets/species/albimanus.jpeg" alt="Ejemplar de Anopheles albimanus" loading="lazy" />
+          <div class="species-body">
+            <h4><em>Anopheles albimanus</em></h4>
+            <div class="species-stat s2">34,424 capturas · 15.0% global · 98.2% en Cheté</div>
+            <p>
+              Vector principal de malaria en la costa Pacífica. Aunque a nivel regional es minoritario frente a <em>An. neivai</em>, domina casi por completo en <strong>Cheté (98.2%)</strong> y <strong>Coteje (99.8%)</strong>, y aparece en proporciones mixtas en localidades intermedias.
+            </p>
+          </div>
+        </article>
+
+        <article class="species-card">
+          <img src="assets/species/Anopheles_apicimacula.jpg" alt="Ejemplar de Anopheles apicimacula" loading="lazy" />
+          <div class="species-body">
+            <h4><em>Anopheles apicimacula</em></h4>
+            <div class="species-stat s3">614 capturas · 0.3% del dataset global</div>
+            <p>
+              Especie secundaria de aparición muy esporádica (solo 5 ejemplares en Cheté y 12 en Coteje). Su presencia no escala con el esfuerzo de muestreo (<code>ρ = 0.00</code> con noches en Cheté) y tiene 80.1% de ceros implícitos.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <h3>Qué dejé y qué cambié frente a mis consideraciones iniciales</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Aspecto biológico / operativo</th>
+              <th>Qué pensé en el Ciclo 1</th>
+              <th>Qué pasó al ver los datos reales (qué dejé / qué cambié)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Especies presentes</strong></td>
+              <td>Un solo complejo <em>Anopheles</em> homogéneo.</td>
+              <td><strong>Cambié:</strong> incorporé las 3 especies por separado y el <code>% albimanus</code> histórico por localidad para capturar la inversión en Cheté y Coteje.</td>
+            </tr>
+            <tr>
+              <td><strong>¿Pican más adentro o afuera?</strong></td>
+              <td>Asumí mayor eficiencia afuera (<code>p_peri = 0.10</code> vs. <code>p_intra = 0.06</code>) y pico más temprano afuera.</td>
+              <td><strong>No se pudo comprobar con <code>occurrence.txt</code>:</strong> aunque <code>eml.xml</code> confirma que colectaron adentro y afuera hora a hora, los datos públicos vienen agregados por evento. Por honestidad, dejé de modelar intra/peri por separado.</td>
+            </tr>
+            <tr>
+              <td><strong>Protocolo de 2 colectores</strong></td>
+              <td>2 colectores pareados por casa (uno adentro, uno afuera).</td>
+              <td><strong>Dejé intacto:</strong> <code>eml.xml</code> confirmó exactamente 2 recolectores rotando cada hora con aspirador bucal y cebo humano protegido.</td>
+            </tr>
+            <tr>
+              <td><strong>Duración nocturna</strong></td>
+              <td>6 horas por noche (18:00–00:00 h).</td>
+              <td><strong>Cambié:</strong> en campo trabajaron noche completa (<strong>12 h</strong> en el 92% de eventos y <strong>14 h</strong> en línea base); pasé a estandarizar siempre por <code>persona_horas</code> reales.</td>
+            </tr>
+            <tr>
+              <td><strong>Homogeneidad entre casas</strong></td>
+              <td>Todas las viviendas de una comunidad se comportan igual.</td>
+              <td><strong>Cambié por completo:</strong> comprobé diferencias de <strong>2× hasta 6.6×</strong> entre casas vecinas; la vivienda (<code>sitio</code>) pasó a ser predictor central.</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- 2. Lo que hice -->
-    <section id="recorrido">
-      <div class="section-tag">02 · Recorrido paso a paso</div>
-      <h2>Qué hice: de la estimación inicial a la auditoría y el EDA global</h2>
+    <!-- ================================================================== -->
+    <!-- CICLO 2: PLAN, HOJA DE CAMPO, CALIDAD DE DATOS Y EDA COMPLETO       -->
+    <!-- ================================================================== -->
+    <section id="ciclo2">
+      <div class="section-tag">Ciclo 2 · En la comunidad (Plan, Hoja de Campo y EDA Global)</div>
+      <h2>Decisiones fundamentales, hoja de campo, calidad de datos y hallazgos</h2>
 
-      <h3>A. Antes de abrir los datos: estimación inicial</h3>
-      <p>
-        Imaginé 4 noches en 3 viviendas (6 horas por noche, 2 colectores) y modelé los 4 parámetros biológicos inciertos con distribuciones triangulares en <code>100,000</code> simulaciones Monte Carlo. Obtuve una cifra esperada de <strong>359 mosquitos</strong> (rango P5–P95: <strong>169 a 697</strong>; tasa equivalente de <strong>1.25 mosq/persona-hora</strong>). El análisis de sensibilidad mostró que el supuesto que más mueve el resultado es <strong><code>N_local</code></strong> (cuántas hembras rondan cada casa, con un rango de 539 mosquitos).
-      </p>
+      <h3>A. Mis tres decisiones fundamentales del plan</h3>
+      <div class="cards-3">
+        <div class="card">
+          <div class="card-title"><span class="badge">Decisión 1</span> Qué es una observación</div>
+          <p>
+            Agrupé las <code>1,502</code> filas originales por <strong><code>eventID</code></strong> para obtener <strong>879 eventos consolidados</strong> (1 vivienda fija × 1 campaña mensual), con su esfuerzo real y los ceros reconstruidos para las tres especies.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="badge b2">Decisión 2</span> Qué voy a predecir</div>
+          <p>
+            El <strong>total de mosquitos por vivienda y campaña</strong> junto con su <strong>intervalo de incertidumbre al 80% (P10–P90)</strong>, prediciendo <code>log(1 + tasa_persona_hora)</code> y multiplicando por las <code>persona_horas</code> planeadas.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="badge b3">Decisión 3</span> Cómo sé si funciona</div>
+          <p>
+            Reservé todo <strong>2023 (114 eventos)</strong> como prueba ciega temporal, comparando <strong>MAE, MedAE, RMSE, RMSLE, R² log y cobertura P10–P90</strong> frente a mi estimación inicial (<code>1.25 p-h</code>) y un baseline simple por vivienda.
+          </p>
+        </div>
+      </div>
 
-      <figure class="figure-card">
-        <img src="assets/charts/01_estimacion_montecarlo_tornado.png" alt="Simulación Monte Carlo y diagrama de Tornado OAT" loading="lazy" />
-        <figcaption class="figure-caption">
-          <span><strong>Figura 1.</strong> Distribución Monte Carlo de capturas esperadas en 4 noches (izquierda) y sensibilidad de cada supuesto (derecha).</span>
-          <span class="zoom-hint">Clic para ampliar</span>
-        </figcaption>
-      </figure>
+      <h3>B. Mi hoja de campo vs. el archivo real del INS</h3>
+      <div class="cards-2">
+        <div class="card">
+          <div class="card-title"><span class="badge b3">Lo bueno del estudio real</span> Qué registraron que yo no pensé</div>
+          <ul>
+            <li><strong>Auditoría geográfica (<code>georeferenceRemarks</code>):</strong> anularon 92 coordenadas erróneas en Guapi dejando constancia del motivo.</li>
+            <li><strong>Jerarquía <code>parentEventID</code> / <code>eventID</code>:</strong> me permitió seguir la misma casa durante 27 meses.</li>
+            <li><strong>Trazabilidad taxonómica (<code>taxonRemarks</code>, ICZN):</strong> aclararon que los registros corresponden a <em>An. neivai s.s.</em></li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="badge b2">Lo que eché de menos</span> Vacíos del archivo publicado</div>
+          <ul>
+            <li><strong>Sin desagregación horaria ni intra/peridomicilio:</strong> todo viene sumado por evento y especie.</li>
+            <li><strong>Sin columna de intervención:</strong> aunque el estudio compara mosquiteros (MILD) vs. rociado (RRI), esa etiqueta no se publicó.</li>
+            <li><strong>Sin clima local ni ceros explícitos:</strong> faltan lluvia diaria/mareas y la elevación es solo un valor fijo municipal (4 m o 7 m).</li>
+          </ul>
+        </div>
+      </div>
 
-      <h3>B. Calidad de datos, hoja de campo y auditoría de faltantes</h3>
+      <h3>C. Auditoría de datos nulos y faltantes</h3>
       <p>
-        Al comparar mi hoja de campo con <code>occurrence.txt</code> y <code>eml.xml</code>, confirmé el protocolo real (<strong>aspirador bucal con cebo humano protegido, 2 colectores rotando entre adentro y afuera durante 12 a 14 horas</strong>), pero también noté qué faltaba en los datos publicados: no vienen desagregados por hora ni separados entre adentro/afuera, no traen lluvia diaria y omiten el brazo de intervención (mosquiteros vs. rociado).
-      </p>
-      <p>
-        En la auditoría de nulos descubrí que <strong>ningún faltante es aleatorio</strong>: hay <strong>1,135 ceros implícitos (43%)</strong> porque el formato solo escribe filas cuando cae al menos un mosquito; <strong>92 filas sin coordenadas en Guapi</strong> anuladas por el curador al caer fuera del municipio; <strong>125 vacíos en <code>municipality</code></strong> (todo Santa Bárbara, cubierto usando <code>county</code>); <strong>15 eventos con fechas invertidas o multi-mes</strong> que pude reparar al 100% desde <code>verbatimEventDate</code>; y <strong>cero muestreos en junio</strong>.
+        Revisé las 68 columnas antes de modelar y comprobé que <strong>ningún faltante es aleatorio</strong>: hay <strong>1,135 ceros implícitos (43.0%)</strong> porque el formato solo guarda presencias; <strong>92 filas sin coordenadas en Guapi</strong> (<em>Las Peñas</em> y <em>Micaelita</em>); <strong>125 vacíos en <code>municipality</code></strong> (todo Santa Bárbara, resuelto usando <code>county</code>); <strong>15 eventos con fechas invertidas o de dos meses</strong> que recuperé al 100% desde <code>verbatimEventDate</code>; y <strong>cero muestreos en junio</strong>.
       </p>
 
       <figure class="figure-card">
         <img src="assets/charts/04_auditoria_nulos_faltantes.png" alt="Auditoría de datos nulos explícitos y ceros implícitos" loading="lazy" />
         <figcaption class="figure-caption">
-          <span><strong>Figura 2.</strong> Mecanismos de valores nulos explícitos en 13 de las 68 columnas (izquierda) y ceros implícitos por ausencia de especie (derecha).</span>
+          <span><strong>Figura 2.</strong> Nulos explícitos en 13 de 68 columnas según su causa (izquierda) y ceros implícitos por especie en los 879 eventos (derecha).</span>
           <span class="zoom-hint">Clic para ampliar</span>
         </figcaption>
       </figure>
 
-      <h3>C. Panorama global: 27 localidades, estacionalidad y contexto climático</h3>
+      <h3>D. Distribuciones globales y contraste inicial con Cheté</h3>
+      <div class="figure-grid-2">
+        <figure class="figure-card">
+          <img src="assets/charts/02_categoricas_globales.png" alt="Variables categóricas globales: especies, municipios, top 10 localidades y esfuerzos" loading="lazy" />
+          <figcaption class="figure-caption">
+            <span><strong>Figura 3.</strong> Reparto global por especie, municipio, Top 10 localidades y esfuerzos registrados.</span>
+            <span class="zoom-hint">Clic para ampliar</span>
+          </figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="assets/charts/03_distribucion_individualcount.png" alt="Histograma crudo y boxplot logarítmico por especie" loading="lazy" />
+          <figcaption class="figure-caption">
+            <span><strong>Figura 4.</strong> Fuerte asimetría derecha de <code>individualCount</code> (skew 2.57) y comparación logarítmica entre las 3 especies.</span>
+            <span class="zoom-hint">Clic para ampliar</span>
+          </figcaption>
+        </figure>
+      </div>
+
       <p>
-        En el conjunto completo del Pacífico domina <em>Anopheles neivai</em> (<strong>84.7%</strong>), seguido de <em>An. albimanus</em> (<strong>15.0%</strong>) y <em>An. apicimacula</em> (<strong>0.3%</strong>). Al revisar el volumen por localidad saltan a la vista <strong>Coteje</strong> (12,236 mosquitos, 99.8% <em>albimanus</em>) y <strong>Cheté</strong> (7,418 mosquitos, 98.2% <em>albimanus</em>), rompiendo el patrón regional.
+        Al comenzar explorando <strong>Cheté (44 eventos, 7,418 mosquitos)</strong> vi tres resultados muy claros: (1) la tasa de picadura (<code>tasa_persona_hora</code>) elimina bien el sesgo de duración (su correlación Spearman con <code>persona_horas</code> cae de <code>0.38</code> a <code>0.11</code>), (2) <em>An. albimanus</em> representa el <strong>98.2%</strong> invirtiendo el patrón del Pacífico, y (3) <code>Chete1</code> captura <strong>4.25×</strong> más que <code>Chete2</code> pese a estar a solo 226 metros.
+      </p>
+
+      <div class="figure-grid-2">
+        <figure class="figure-card">
+          <img src="assets/charts/05_correlacion_spearman_chete.png" alt="Matriz de correlación de Spearman en Cheté" loading="lazy" />
+          <figcaption class="figure-caption">
+            <span><strong>Figura 5.</strong> Correlaciones de Spearman en Cheté: <em>albimanus</em> explica todo el total (<code>1.00</code>) y las tasas neutralizan el esfuerzo.</span>
+            <span class="zoom-hint">Clic para ampliar</span>
+          </figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="assets/charts/06_inversion_especies.png" alt="La paradoja de Cheté: inversión de dominancia de especies" loading="lazy" />
+          <figcaption class="figure-caption">
+            <span><strong>Figura 6.</strong> Inversión de dominancia entre el Pacífico global (84.7% <em>neivai</em>), Timbiquí (78.1%) y Cheté (98.2% <em>albimanus</em>).</span>
+            <span class="zoom-hint">Clic para ampliar</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="figure-grid-2">
+        <figure class="figure-card">
+          <img src="assets/charts/08_chete1_vs_chete2_bootstrap.png" alt="Chete 1 vs Chete 2 y distribución Bootstrap" loading="lazy" />
+          <figcaption class="figure-caption">
+            <span><strong>Figura 7.</strong> Brecha entre <code>Chete1</code> y <code>Chete2</code> confirmada con Mann-Whitney U y Bootstrap (10,000 iter.).</span>
+            <span class="zoom-hint">Clic para ampliar</span>
+          </figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="assets/charts/09_series_temporales_chete.png" alt="Series temporales mensuales en Cheté" loading="lazy" />
+          <figcaption class="figure-caption">
+            <span><strong>Figura 8.</strong> Evolución temporal en Cheté (2021–2023): sobredispersión alta (<code>Var/Media = 151.5</code>) y brecha persistente entre viviendas.</span>
+            <span class="zoom-hint">Clic para ampliar</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <h3>E. Escalado al dataset completo (27 localidades, estacionalidad y prueba de robustez)</h3>
+      <p>
+        Al abrir el zoom a las <strong>27 localidades</strong> y a los <strong>879 eventos</strong>, confirmé que la asimetría entre viviendas no es un caso aislado de Cheté: ocurre en todas las localidades con varias casas (hasta <strong>6.60× en Coteje</strong> y <strong>6.49× en Santa Rosa</strong>), existe una estacionalidad marcada (valle <strong>mar–may: 1.17–1.46</strong> vs. pico <strong>jul–sep: 2.85–3.66 mosq/p-h</strong>), diferencias altamente significativas entre municipios (Kruskal-Wallis <code>H = 86.3, p = 1.8×10⁻¹⁹</code>) y una sobredispersión global aún mayor (<code>Var/Media = 305.8</code>).
       </p>
 
       <figure class="figure-card">
-        <img src="assets/charts/07_capturas_por_localidad.png" alt="Capturas totales por localidad y especie en las 27 localidades" loading="lazy" />
+        <img src="assets/charts/07_capturas_por_localidad.png" alt="Capturas totales por localidad en las 27 localidades" loading="lazy" />
         <figcaption class="figure-caption">
-          <span><strong>Figura 3.</strong> Ranking de las 27 localidades por volumen total capturado y composición de especies (<em>An. albimanus</em> destacado con trama).</span>
+          <span><strong>Figura 9.</strong> Capturas totales por localidad y composición de especies. Coteje y Cheté sobresalen en trama por su dominio de <em>An. albimanus</em>.</span>
+          <span class="zoom-hint">Clic para ampliar</span>
+        </figcaption>
+      </figure>
+
+      <figure class="figure-card">
+        <img src="assets/charts/10_dinamica_global_estacionalidad.png" alt="Dinámica temporal global, estacionalidad intra-anual, Kruskal-Wallis y efecto vivienda" loading="lazy" />
+        <figcaption class="figure-caption">
+          <span><strong>Figura 10.</strong> Evolución mensual por municipio, ciclo estacional (junio sin muestreo), comparación municipal y efecto vivienda en 12 localidades.</span>
           <span class="zoom-hint">Clic para ampliar</span>
         </figcaption>
       </figure>
 
       <p>
-        Al escalar el análisis temporal a los <strong>879 eventos</strong>, aparecieron tres señales fuertes: una <strong>estacionalidad marcada</strong> (valle en marzo–mayo con <code>1.17–1.46</code> vs. pico en julio–septiembre con <code>2.85–3.66 mosq/p-h</code>), diferencias claras entre municipios (Santa Bárbara <code>4.07</code> &gt; Timbiquí <code>3.00</code> &gt; Guapi <code>1.51</code>) y un <strong>efecto vivienda generalizado</strong> en las 12 localidades con varias casas (hasta <code>6.60×</code> en Coteje y <code>6.49×</code> en Santa Rosa).
+        Para asegurarme de que el hallazgo del efecto vivienda no dependía de una sola métrica o de unos pocos picos extremos, corrí una <strong>prueba de robustez con 5,000 permutaciones</strong> cambiando entre mediana/media, tasa por persona-hora/sitio-noche, quitando el 5% superior de outliers y filtrando jornadas de 3 o más noches. En todos los casos el resultado siguió intacto (razón entre <strong>3.81× y 4.40×</strong>, <code>p &lt; 0.001</code>), y las diferencias entre municipios sobrevivieron todos los filtros (<code>p &lt; 10⁻¹⁰</code>).
       </p>
 
       <figure class="figure-card">
-        <img src="assets/charts/10_dinamica_global_estacionalidad.png" alt="Evolución mensual por municipio, estacionalidad intra-anual, Kruskal-Wallis y efecto vivienda" loading="lazy" />
+        <img src="assets/charts/11_prueba_robustez_permutaciones.png" alt="Test de permutaciones y prueba de robustez bajo 5 criterios" loading="lazy" />
         <figcaption class="figure-caption">
-          <span><strong>Figura 4.</strong> Dinámica temporal por municipio, estacionalidad global (junio sin datos), comparación municipal y efecto vivienda en 12 localidades.</span>
+          <span><strong>Figura 11.</strong> Prueba de robustez: distribución nula por 5,000 permutaciones (izquierda) y estabilidad del efecto vivienda bajo 5 decisiones alternativas (derecha).</span>
           <span class="zoom-hint">Clic para ampliar</span>
         </figcaption>
       </figure>
     </section>
 
-    <!-- 3. Mapa Interactivo -->
+    <!-- ================================================================== -->
+    <!-- MAPA INTERACTIVO OPENSTREETMAP                                     -->
+    <!-- ================================================================== -->
     <section id="mapa">
-      <div class="section-tag">03 · Ubicación en el territorio</div>
+      <div class="section-tag">Ubicación geográfica real</div>
       <h2>Mapa interactivo de las capturas (OpenStreetMap)</h2>
       <p>
-        Todas las coordenadas registradas corresponden a la <strong>costa pacífica colombiana</strong> (Guapi y Timbiquí en Cauca; Santa Bárbara en Nariño). Este mapa es la única visualización interactiva de la bitácora: puedes acercarte y alejarte con la rueda del mouse o los botones <code>+</code>/<code>−</code>, cambiar entre <strong>OpenStreetMap</strong>, <strong>Carto Claro</strong> y <strong>Satélite</strong>, y pasar el cursor por cualquiera de los <strong>55 sitios georreferenciados</strong> (25 localidades) para ver su detalle.
+        Todas las coordenadas del estudio están en la <strong>costa pacífica colombiana</strong> (Guapi y Timbiquí en Cauca; Santa Bárbara en Nariño). Este mapa es la <strong>única visualización interactiva</strong> de todo el entregable: puedes hacer zoom con la rueda del mouse o con <code>+</code>/<code>−</code>, cambiar entre <strong>OpenStreetMap</strong>, <strong>Carto Claro</strong> y <strong>Satélite</strong>, y explorar cada uno de los <strong>55 sitios georreferenciados</strong> (25 localidades).
       </p>
 
       <div class="map-frame-wrap">
         <iframe src="mapa_capturas_pacifico.html" class="map-frame" title="Mapa interactivo OpenStreetMap de capturas de Anopheles en el Pacífico colombiano"></iframe>
         <div class="map-actions">
-          <span>Usa los botones internos para alternar entre <strong>Pacífico (Regional)</strong> y <strong>Vista Colombia</strong>. Dos localidades de Guapi (<em>Las Peñas</em> y <em>Micaelita</em>) no tienen coordenadas válidas.</span>
-          <a class="btn-link" href="mapa_capturas_pacifico.html" target="_blank" rel="noopener">Abrir mapa a pantalla completa</a>
+          <span>Alterna arriba a la izquierda entre <strong>Pacífico (Regional)</strong> y <strong>Vista Colombia</strong>. Dos localidades de Guapi (<em>Las Peñas</em> y <em>Micaelita</em>) no tienen coordenadas válidas.</span>
+          <a class="btn-link" href="mapa_capturas_pacifico.html" target="_blank" rel="noopener">Abrir mapa en pantalla completa</a>
         </div>
       </div>
     </section>
 
-    <!-- 4. Hipótesis -->
+    <!-- ================================================================== -->
+    <!-- PREGUNTA PROPIA EN CAMPO: HIPÓTESIS Y 5 COHORTES                   -->
+    <!-- ================================================================== -->
     <section id="hipotesis">
-      <div class="section-tag">04 · Preguntas abiertas e hipótesis</div>
-      <h2>Las hipótesis que abrí con los datos</h2>
+      <div class="section-tag">Lo que me pregunté en campo · Hipótesis y 5 cohortes</div>
+      <h2>Hipótesis abiertas: cercanía a la costa, lluvias históricas y 5 cohortes</h2>
+      <p>
+        Mi pregunta propia fue directa: <strong>¿por qué dos localidades del mismo río (Cheté y Coteje) capturan casi 100% de <em>An. albimanus</em> mientras el resto del Pacífico captura ~90% de <em>An. neivai</em>? ¿Se debe al esfuerzo de muestreo o se relaciona con qué tan lejos están de la costa?</strong>
+      </p>
 
       <div class="cards-2">
         <div class="card">
-          <div class="card-title"><span class="badge b2">Hipótesis 1</span> Cercanía a la costa e inversión en Cheté y Coteje</div>
+          <div class="card-title"><span class="badge b2">Hipótesis 1</span> Cercanía a la costa vs. interior</div>
           <p>
-            Al medir la distancia aproximada tierra adentro desde la costa del Pacífico, vi que la tasa total de picadura baja ligeramente hacia el interior (<code>ρ = −0.209</code>) porque cae <em>An. neivai</em> (<code>ρ = −0.480</code>), mientras sube la proporción de <em>An. albimanus</em> (<code>ρ = +0.413</code>). Justamente <strong>Coteje (24.4 km)</strong> y <strong>Cheté (20.2 km)</strong> son los dos puntos más interiores del estudio.
+            Calculando la distancia aproximada tierra adentro desde la costa del Pacífico, la tasa total de picadura tiende a bajar un poco hacia el interior (<code>ρ = −0.209</code>) porque cae <em>An. neivai</em> (<code>ρ = −0.480</code>), mientras crece la proporción de <em>An. albimanus</em> (<code>ρ = +0.413</code>). Precisamente <strong>Coteje (24.4 km)</strong> y <strong>Cheté (20.2 km)</strong> son los dos sitios más alejados de la costa.
           </p>
           <p>
-            <strong>Por qué lo dejo como hipótesis:</strong> solo cuento con 25 localidades con coordenadas (apenas 2 por encima de 18 km) y no tengo datos reales de criaderos, bromelias ni salinidad. Es una pista muy sugestiva, pero no basta para afirmar causalidad.
+            <strong>Por qué queda solo como hipótesis:</strong> solo tengo 25 localidades georreferenciadas (apenas 2 más allá de 18 km) y ninguna medición directa de criaderos, bromelias ni salinidad. No hay datos suficientes para probar causalidad.
           </p>
         </div>
 
         <div class="card">
-          <div class="card-title"><span class="badge b3">Hipótesis 2</span> Lluvias intensas (IDEAM / La Niña) y estacionalidad</div>
+          <div class="card-title"><span class="badge b3">Hipótesis 2</span> Lluvias históricas (IDEAM / La Niña)</div>
           <p>
-            Al revisar datos históricos del <strong>IDEAM</strong> para Guapi y Timbiquí, encontré que no existe una época seca verdadera (caen entre 5,000 y &gt; 7,000 mm/año). El primer pico fuerte de lluvias ocurre en <strong>marzo–mayo</strong> (cuando nuestras picaduras caen al mínimo: <code>1.17–1.46</code>) y hay un descenso relativo en <strong>junio–agosto</strong> (justo cuando las picaduras suben al máximo: <code>2.85–3.66</code>).
+            Según las normales del <strong>IDEAM</strong> para Guapi y Timbiquí, no existe época seca verdadera (caen <code>5,000 a &gt; 7,000 mm/año</code>). El primer pico fuerte de lluvias ocurre en <strong>marzo–mayo</strong> (cuando las capturas tocan su mínimo: <code>1.17–1.46</code>) y hay un descenso relativo en <strong>junio–agosto</strong> (justo cuando las picaduras suben a <code>2.85–3.66</code>).
           </p>
           <p>
-            <strong>Hipótesis de trabajo:</strong> aguaceros muy fuertes y crecientes pueden lavar criaderos, mientras lluvias moderadas los mantienen estables. Además, todo <code>2021–2023</code> ocurrió bajo <strong>La Niña</strong> (+20% a +50% de lluvia), algo clave al proyectar a futuro.
+            <strong>Hipótesis de trabajo:</strong> aguaceros muy torrenciales pueden lavar criaderos, mientras lluvias moderadas los mantienen estables. Además, todo <code>2021–2023</code> coincidió con <strong>La Niña</strong> (+20% a +50% más lluvia de lo habitual).
           </p>
         </div>
       </div>
@@ -236,110 +465,62 @@
       <figure class="figure-card">
         <img src="assets/charts/12_hipotesis_distancia_costa.png" alt="Distancia a la costa frente a tasa mediana y proporción de especies" loading="lazy" />
         <figcaption class="figure-caption">
-          <span><strong>Figura 5.</strong> Relación exploratoria entre distancia aproximada tierra adentro desde la costa, tasa de picadura (izquierda) y proporción de especies (derecha).</span>
+          <span><strong>Figura 12.</strong> Relación exploratoria entre distancia a la costa, tasa de picadura (izquierda) y proporción de especies (derecha).</span>
           <span class="zoom-hint">Clic para ampliar</span>
         </figcaption>
       </figure>
-    </section>
 
-    <!-- 5. Lo que se probó -->
-    <section id="pruebas">
-      <div class="section-tag">05 · Evidencia y pruebas estadísticas</div>
-      <h2>Lo que probé: 5 cohortes, robustez y contraste inicial</h2>
-
-      <h3>A. Comparación en 5 cohortes (descartando sesgo de muestreo)</h3>
+      <h3>Comparación en 5 cohortes: descartando sesgo de muestreo</h3>
       <p>
-        Comparé las distribuciones numéricas en cinco grupos exactos: <strong>Global</strong>, <strong>Global sin Cheté/Coteje</strong>, <strong>Cheté</strong>, <strong>Coteje</strong> y <strong>Cheté + Coteje juntos</strong>. La conclusión es contundente: el esfuerzo (<code>persona_horas</code>) es prácticamente idéntico en los cinco grupos (~80 horas por evento), lo que descarta que la dominancia de <em>An. albimanus</em> en Cheté y Coteje sea un artefacto de duración del muestreo.
+        Comparé las distribuciones numéricas en las <strong>5 cohortes exactas</strong> que definí: <strong>Global</strong>, <strong>Global sin Cheté/Coteje</strong>, <strong>Cheté</strong>, <strong>Coteje</strong> y <strong>Cheté + Coteje juntos</strong>. El esfuerzo (<code>persona_horas</code>) es prácticamente idéntico en las cinco (~80 h por evento), probando que la inversión de especies no es un sesgo de duración; además, con el mismo esfuerzo (44 eventos cada una), <strong>Coteje</strong> es más productiva (<code>12,236</code> mosq., mediana <code>2.12</code>) que <strong>Cheté</strong> (<code>7,418</code>, mediana <code>1.41</code>).
       </p>
 
-      <figure class="figure-card">
-        <img src="assets/charts/13_cohortes_boxplots.png" alt="Boxplots comparativos en las 5 cohortes" loading="lazy" />
-        <figcaption class="figure-caption">
-          <span><strong>Figura 6.</strong> Comparación de total de mosquitos, tasa de picadura, esfuerzo y proporción de <em>An. albimanus</em> en las 5 cohortes.</span>
-          <span class="zoom-hint">Clic para ampliar</span>
-        </figcaption>
-      </figure>
-
-      <figure class="figure-card">
-        <img src="assets/charts/14_cohortes_densidad.png" alt="Densidad empírica de tasa de picadura en las 5 cohortes" loading="lazy" />
-        <figcaption class="figure-caption">
-          <span><strong>Figura 7.</strong> Densidad empírica comparada de la tasa de picadura (mosq / persona-hora) en las 5 cohortes.</span>
-          <span class="zoom-hint">Clic para ampliar</span>
-        </figcaption>
-      </figure>
-
-      <h3>B. Prueba de robustez del hallazgo principal (efecto vivienda)</h3>
-      <p>
-        Para verificar si la diferencia entre viviendas vecinas resistía cambios razonables de análisis, repetí el contraste entre <code>Chete1</code> y <code>Chete2</code> con <strong>5,000 permutaciones</strong> cambiando de mediana a media, cambiando a tasa por sitio-noche, quitando el 5% de valores extremos y filtrando solo jornadas de 3 o más noches. En <strong>todos los escenarios</strong> el hallazgo se mantuvo firme (razón entre <strong>3.81× y 4.40×</strong>, <code>p &lt; 0.001</code>). También confirmé con Kruskal-Wallis que la diferencia entre los 3 municipios sobrevive todos los filtros (<code>p &lt; 10⁻¹⁰</code>).
-      </p>
-
-      <figure class="figure-card">
-        <img src="assets/charts/11_prueba_robustez_permutaciones.png" alt="Test de permutaciones y estabilidad del efecto vivienda" loading="lazy" />
-        <figcaption class="figure-caption">
-          <span><strong>Figura 8.</strong> Distribución nula por permutaciones para Chete 1 vs. Chete 2 (izquierda) y estabilidad de la razón bajo 5 criterios distintos (derecha).</span>
-          <span class="zoom-hint">Clic para ampliar</span>
-        </figcaption>
-      </figure>
-
-      <h3>C. Qué supuestos iniciales resistieron y cuáles cayeron</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Supuesto inicial</th>
-              <th>Qué mostraron Cheté y el Pacífico global</th>
-              <th>Veredicto</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Tasa horaria: <code>1.25 mosq/p-h</code></td>
-              <td>Cheté: <code>1.41</code> · Pacífico global: <code>2.12</code> (Guapi <code>1.51</code>, Timbiquí <code>3.00</code>, Sta. Bárbara <code>4.07</code>)</td>
-              <td>Acertado en Cheté; conservador en el Pacífico global.</td>
-            </tr>
-            <tr>
-              <td>Jornadas de <code>6 h</code> (18:00–00:00)</td>
-              <td>Jornadas reales de <code>12 h</code> (92% eventos) a <code>14 h</code> por noche.</td>
-              <td>Cae: hay que escalar con <code>persona_horas</code> reales.</td>
-            </tr>
-            <tr>
-              <td>Viviendas parecidas entre sí</td>
-              <td>Brechas de <code>2×</code> hasta <code>6.6×</code> entre casas vecinas (12 localidades).</td>
-              <td>Refutado: la vivienda es el predictor central.</td>
-            </tr>
-            <tr>
-              <td>Sin variación mensual explícita</td>
-              <td>Valle mar–may (<code>1.17–1.46</code>) vs. pico jul–sep (<code>2.85–3.66</code>).</td>
-              <td>Refutado: el mes aporta señal importante.</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="figure-grid-2">
+        <figure class="figure-card">
+          <img src="assets/charts/13_cohortes_boxplots.png" alt="Boxplots comparativos en las 5 cohortes" loading="lazy" />
+          <figcaption class="figure-caption">
+            <span><strong>Figura 13.</strong> Distribuciones de total de mosquitos, tasa de picadura, esfuerzo y <code>% albimanus</code> en las 5 cohortes.</span>
+            <span class="zoom-hint">Clic para ampliar</span>
+          </figcaption>
+        </figure>
+        <figure class="figure-card">
+          <img src="assets/charts/14_cohortes_densidad.png" alt="Densidad empírica de tasa de picadura en las 5 cohortes" loading="lazy" />
+          <figcaption class="figure-caption">
+            <span><strong>Figura 14.</strong> Densidad empírica superpuesta de la tasa de picadura para comparar la forma completa de las 5 cohortes.</span>
+            <span class="zoom-hint">Clic para ampliar</span>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- 6. Modelado Global -->
-    <section id="modelo">
-      <div class="section-tag">06 · Predicción para la próxima visita</div>
-      <h2>Modelado predictivo sobre todo el dataset (prueba ciega 2023)</h2>
+    <!-- ================================================================== -->
+    <!-- CICLO 3: TODOS LOS MODELOS + COMPARACIÓN GLOBAL VS. SOLO CHETÉ      -->
+    <!-- ================================================================== -->
+    <section id="ciclo3">
+      <div class="section-tag">Ciclo 3 · Antes de la próxima visita (Modelado Global)</div>
+      <h2>Todos los modelos evaluados y comparación directa contra Cheté</h2>
       <p>
-        Entrené 7 familias de modelos sobre los <strong>765 eventos de 2021–2022</strong> usando únicamente información disponible antes de cada salida (municipio, localidad, vivienda, distancia aproximada a la costa, esfuerzo planeado, mes y promedios estrictamente de meses anteriores) y evalué en los <strong>114 eventos futuros de 2023</strong>.
+        Usando únicamente variables conocidas <strong>antes de cada campaña</strong> (municipio, localidad, vivienda, distancia aproximada a la costa, esfuerzo planeado, mes y estadísticas estrictamente de meses anteriores <code>fecha &lt; fecha_actual</code>), entrené <strong>7 familias de modelos</strong> con <strong>2021–2022 (765 eventos)</strong> y las comparé contra mi estimación inicial y un baseline simple en la prueba ciega de <strong>2023 (114 eventos)</strong>.
       </p>
 
+      <h3>A. Qué modelos probé y cómo rindió cada uno en 2023</h3>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Modelo evaluado en 2023 (n = 114)</th>
-              <th>MAE (mosq)</th>
-              <th>MedAE (mosq)</th>
-              <th>RMSE (mosq)</th>
+              <th>Modelo (Prueba ciega 2023, n = 114)</th>
+              <th>Enfoque</th>
+              <th>MAE</th>
+              <th>MedAE</th>
+              <th>RMSE</th>
               <th>R² (log)</th>
               <th>Sesgo</th>
             </tr>
           </thead>
           <tbody>
             <tr class="row-highlight">
-              <td>Huber Robusto (log tasa) — Modelo elegido</td>
+              <td>Huber Robusto (log tasa) — Ganador</td>
+              <td>Lineal regularizado resistente a outliers</td>
               <td>111.1</td>
               <td>81.6</td>
               <td>148.4</td>
@@ -348,6 +529,7 @@
             </tr>
             <tr>
               <td>Ridge (log tasa)</td>
+              <td>Lineal regularizado L2</td>
               <td>111.6</td>
               <td>78.7</td>
               <td>147.1</td>
@@ -356,6 +538,7 @@
             </tr>
             <tr>
               <td>HistGBR L1 (log tasa)</td>
+              <td>Boosting con pérdida absoluta (mediana)</td>
               <td>113.8</td>
               <td>79.5</td>
               <td>154.0</td>
@@ -364,6 +547,7 @@
             </tr>
             <tr>
               <td>XGBoost (log tasa)</td>
+              <td>Árboles con gradient boosting regularizado</td>
               <td>116.5</td>
               <td>89.4</td>
               <td>152.9</td>
@@ -371,7 +555,8 @@
               <td>+29.0</td>
             </tr>
             <tr>
-              <td>Baseline (Mediana previa por sitio)</td>
+              <td>Baseline (Mediana sitio previa)</td>
+              <td>Referencia simple: mediana pasada por casa</td>
               <td>116.6</td>
               <td>65.9</td>
               <td>166.8</td>
@@ -379,15 +564,35 @@
               <td>+14.5</td>
             </tr>
             <tr>
-              <td>LightGBM / Random Forest / Tweedie GLM</td>
-              <td>120.4–133.6</td>
-              <td>87.9–107.6</td>
-              <td>156.9–164.1</td>
-              <td>0.154–0.389</td>
-              <td>+39.8 a +73.6</td>
+              <td>LightGBM (log tasa)</td>
+              <td>Gradient boosting por hojas</td>
+              <td>120.4</td>
+              <td>91.3</td>
+              <td>156.9</td>
+              <td>0.389</td>
+              <td>+39.8</td>
             </tr>
             <tr>
-              <td>Estimación inicial (a priori: 1.25 p-h)</td>
+              <td>Random Forest (log tasa)</td>
+              <td>Ensamble de 400 árboles independientes</td>
+              <td>126.3</td>
+              <td>87.9</td>
+              <td>163.1</td>
+              <td>0.344</td>
+              <td>+52.6</td>
+            </tr>
+            <tr>
+              <td>Tweedie GLM (power = 1.5)</td>
+              <td>Modelo paramétrico de conteos sobredispersos</td>
+              <td>133.6</td>
+              <td>107.6</td>
+              <td>164.1</td>
+              <td>0.154</td>
+              <td>+73.6</td>
+            </tr>
+            <tr>
+              <td>Estimación inicial (1.25 mosq/p-h)</td>
+              <td>Referencia previa del Ciclo 1</td>
               <td>151.1</td>
               <td>88.0</td>
               <td>230.9</td>
@@ -399,68 +604,138 @@
       </div>
 
       <figure class="figure-card">
-        <img src="assets/charts/15_benchmark_modelos_2023.png" alt="Comparación MAE y RMSE en la prueba ciega de 2023" loading="lazy" />
+        <img src="assets/charts/15_benchmark_modelos_2023.png" alt="Benchmark MAE y RMSE de todos los modelos en 2023" loading="lazy" />
         <figcaption class="figure-caption">
-          <span><strong>Figura 9.</strong> Desempeño de todos los modelos frente a la estimación inicial y al baseline histórico en los 114 eventos de 2023.</span>
+          <span><strong>Figura 15.</strong> Comparación de error absoluto medio (MAE) y RMSE de los 9 enfoques sobre los 114 eventos ciegos de 2023.</span>
           <span class="zoom-hint">Clic para ampliar</span>
         </figcaption>
       </figure>
 
+      <h3>B. Comparación directa: Modelo Global (765 eventos) vs. Modelos entrenados solo con Cheté (38 eventos)</h3>
       <p>
-        Con <strong>Split Conformal Prediction</strong> calibrado en el cierre de 2022, la banda de incertidumbre al 80% (<code>P10–P90</code>) de <strong>Huber Robusto</strong> cubrió el <strong>86.0%</strong> de las campañas reales de 2023 (<code>88.1%</code> en Timbiquí, <code>84.8%</code> en Guapi, <code>83.3%</code> en Santa Bárbara, y <code>100%</code> tanto en Cheté con <code>MAE = 61.0</code> como en Coteje con <code>MAE = 12.8</code>). La importancia por permutación confirmó que el municipio, la vivienda y su historia previa son los motores principales del pronóstico.
+        Para comprobar si mi decisión de dejar atrás un modelo exclusivo de Cheté realmente valía la pena, entrené los mismos algoritmos usando <strong>únicamente los 38 eventos de Cheté de 2021–2022</strong> y los comparé cara a cara contra el <strong>Modelo Global (765 eventos)</strong>, tanto dentro de Cheté como en todo el Pacífico:
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Modelo y datos de entrenamiento</th>
+              <th>En Cheté 2023 (n = 6): MAE</th>
+              <th>En Cheté 2023: RMSE</th>
+              <th>En Todo el Pacífico 2023 (n = 114): MAE</th>
+              <th>En Todo 2023: RMSE</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-highlight">
+              <td>Modelo GLOBAL — Huber (765 eventos)</td>
+              <td>61.0</td>
+              <td>77.8</td>
+              <td>111.1</td>
+              <td>148.4</td>
+            </tr>
+            <tr>
+              <td>Estimación inicial (1.25 mosq/p-h)</td>
+              <td>86.3</td>
+              <td>111.2</td>
+              <td>151.1</td>
+              <td>230.9</td>
+            </tr>
+            <tr>
+              <td>Solo Cheté — Random Forest (38 eventos)</td>
+              <td>89.4</td>
+              <td>141.9</td>
+              <td>128.8</td>
+              <td>187.5</td>
+            </tr>
+            <tr>
+              <td>Solo Cheté — Huber (38 eventos)</td>
+              <td>103.1</td>
+              <td>146.7</td>
+              <td>127.8</td>
+              <td>168.4</td>
+            </tr>
+            <tr>
+              <td>Solo Cheté — Ridge (38 eventos)</td>
+              <td>117.9</td>
+              <td>154.5</td>
+              <td>136.8</td>
+              <td>173.6</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <strong>Hallazgo clave de esta comparación:</strong> entrenar con todo el dataset no solo sirve para predecir las otras 26 localidades, sino que <strong>incluso para predecir Cheté reduce el MAE en un 40.8% (de 103.1 a 61.0 mosquitos) y el RMSE en un 47.0% (de 146.7 a 77.8)</strong> frente al mismo modelo entrenado solo con Cheté. Con apenas 38 eventos, los modelos locales sobreajustan el ruido; con 765 eventos aprenden bien la estacionalidad y el esfuerzo mientras siguen distinguiendo <code>Chete1</code> de <code>Chete2</code>.
+      </div>
+
+      <figure class="figure-card">
+        <img src="assets/charts/18_comparacion_global_vs_chete.png" alt="Comparación Modelo Global vs Modelos entrenados solo con Cheté" loading="lazy" />
+        <figcaption class="figure-caption">
+          <span><strong>Figura 16.</strong> Comparación directa de MAE y RMSE: el Modelo Global Huber supera a los modelos entrenados solo con Cheté tanto en Cheté 2023 (izquierda) como en todo el Pacífico (derecha).</span>
+          <span class="zoom-hint">Clic para ampliar</span>
+        </figcaption>
+      </figure>
+
+      <h3>C. Incertidumbre calibrada (Conformal 80%), importancia de variables y logística</h3>
+      <p>
+        Al calibrar los residuos en el cierre de 2022 mediante <em>Split Conformal Prediction</em>, la banda <code>P10–P90</code> de <strong>Huber Robusto</strong> alcanzó una cobertura empírica real del <strong>86.0%</strong> en los 114 eventos de 2023 (<code>88.1%</code> en Timbiquí, <code>84.8%</code> en Guapi, <code>83.3%</code> en Santa Bárbara y <strong>100% en Cheté y Coteje</strong>). La importancia por permutación confirmó que el municipio, la vivienda y la mediana histórica previa de cada sitio son los factores que más pesan.
       </p>
 
       <figure class="figure-card">
-        <img src="assets/charts/16_predicho_vs_real_importancia.png" alt="Predicho vs Real en 2023 con bandas P10-P90 e importancia de variables" loading="lazy" />
+        <img src="assets/charts/16_predicho_vs_real_importancia.png" alt="Predicho vs Real con bandas P10-P90 e importancia de variables" loading="lazy" />
         <figcaption class="figure-caption">
-          <span><strong>Figura 10.</strong> Predicción vs. capturas reales en 2023 con intervalos calibrados (izquierda) e importancia de variables por permutación (derecha).</span>
+          <span><strong>Figura 17.</strong> Predicción vs. capturas reales en 2023 con bandas de incertidumbre al 80% (izquierda) e importancia de variables por permutación (derecha).</span>
           <span class="zoom-hint">Clic para ampliar</span>
         </figcaption>
       </figure>
 
-      <h3>Traducción práctica para empacar insumos (4 noches × 12 h × 2 colectores = 96 p-h/vivienda)</h3>
       <figure class="figure-card">
-        <img src="assets/charts/17_pronostico_operativo.png" alt="Pronóstico operativo con bandas P10-P50-P90 para 7 escenarios" loading="lazy" />
+        <img src="assets/charts/17_pronostico_operativo.png" alt="Pronóstico operativo con bandas P10-P50-P90 para 7 escenarios de 4 noches" loading="lazy" />
         <figcaption class="figure-caption">
-          <span><strong>Figura 11.</strong> Rango esperado por vivienda en 4 noches para distintos sitios del Pacífico, comparado contra la referencia inicial de 120 mosquitos/vivienda.</span>
+          <span><strong>Figura 18.</strong> Pronóstico operativo por vivienda en 4 noches (96 persona-horas) para planear viales y horas de laboratorio en 7 escenarios representativos.</span>
           <span class="zoom-hint">Clic para ampliar</span>
         </figcaption>
       </figure>
     </section>
 
-    <!-- 7. Conclusiones -->
+    <!-- ================================================================== -->
+    <!-- CONCLUSIONES FRANCAS Y USO DE IA                                   -->
+    <!-- ================================================================== -->
     <section id="conclusiones">
-      <div class="section-tag">07 · Cierre honesto</div>
-      <h2>Conclusiones: ¿le sirve este modelo al equipo?</h2>
+      <div class="section-tag">Cierre de la bitácora</div>
+      <h2>Conclusiones francas: ¿le sirve este modelo al equipo?</h2>
 
       <div class="callout">
-        <strong>Respuesta franca: sí sirve para planear logística con márgenes seguros (usando P90), pero no como pronóstico puntual exacto.</strong>
+        <strong>Sí le sirve para planear logística con márgenes seguros (empacando según P90), pero no como una cifra puntual exacta.</strong>
         <p style="margin-top:0.5rem; margin-bottom:0;">
-          Frente a mi estimación inicial antes de viajar, el modelo global reduce el error medio en un <strong>26.5%</strong> y el error cuadrático en un <strong>35.7%</strong>, elimina la fuerte subestimación en zonas costeras y entrega bandas confiables (<code>86.0%</code> de cobertura real en 2023) para saber cuántos viales y horas de microscopio reservar según la localidad y la casa elegida.
+          Frente a mi estimación inicial del Ciclo 1, el modelo global reduce el error medio en <strong>26.5%</strong>, el RMSE en <strong>35.7%</strong>, supera por más de <strong>40%</strong> a un modelo entrenado solo con Cheté y entrega intervalos calibrados (<code>86.0%</code> de cobertura real en 2023) que permiten dimensionar viales Eppendorf, sílica gel y horas de estereomicroscopio sin quedarse corto en sitios de alta carga.
         </p>
       </div>
 
       <div class="cards-2">
         <div class="card">
-          <div class="card-title"><span class="badge b3">Qué aprendí del proceso</span></div>
+          <div class="card-title"><span class="badge b3">Qué me llevo del recorrido</span></div>
           <ul>
-            <li><strong>Mirar el todo supera al caso aislado:</strong> pasar de Cheté (44 eventos) a todo el dataset (879 eventos) permitió ver la estacionalidad, generalizar el efecto vivienda y validar con seriedad.</li>
-            <li><strong>Lo simple y robusto gana con datos ruidosos:</strong> un modelo lineal resistente a valores extremos (Huber) generalizó mejor que Random Forest, XGBoost y LightGBM.</li>
-            <li><strong>La auditoría de datos importa tanto como el modelo:</strong> distinguir ceros implícitos de datos faltantes y reparar fechas evitó sesgos silenciosos.</li>
+            <li><strong>Los datos globales ayudan incluso a lo local:</strong> escalar de 44 a 879 eventos mejoró drásticamente la predicción hasta en la propia comunidad de Cheté.</li>
+            <li><strong>La robustez supera a la complejidad con conteos extremos:</strong> con sobredispersión de <code>305.8</code>, Huber Robusto generalizó mejor que Random Forest, XGBoost y LightGBM.</li>
+            <li><strong>Auditar antes de modelar marca la diferencia:</strong> reconstruir ceros implícitos, reparar 15 fechas y separar las 5 cohortes evitó conclusiones engañosas.</li>
           </ul>
         </div>
         <div class="card">
-          <div class="card-title"><span class="badge b2">Límites honestos y próximos pasos</span></div>
+          <div class="card-title"><span class="badge b2">Límites honestos y qué haría distinto</span></div>
           <ul>
-            <li><strong>Faltan variables de clima diario:</strong> sin lluvia acumulada de los 14 días previos ni mareas, los picos repentinos siguen generando intervalos amplios.</li>
-            <li><strong>Sesgo de temporada y de La Niña:</strong> todo el entrenamiento ocurrió bajo La Niña (2021–2023) y el test solo cubre enero–marzo 2023; toca revalidar en temporada pico y en años neutros o El Niño.</li>
-            <li><strong>Hoja de campo mejorada:</strong> en una nueva salida conservaría el conteo hora por hora, adentro vs. afuera y el estado de mosquiteros/rociado.</li>
+            <li><strong>Sin clima diario los picos siguen siendo inciertos:</strong> incorporar lluvia acumulada (14 días) y mareas es el siguiente paso natural para estrechar las bandas P10–P90.</li>
+            <li><strong>Años bajo La Niña y test parcial:</strong> todo el entrenamiento ocurrió bajo La Niña (2021–2023) y 2023 solo trae enero–marzo; falta validar en temporada pico y en años neutros o El Niño.</li>
+            <li><strong>Datos que faltan en la tabla pública:</strong> en una nueva salida conservaría el registro hora por hora, adentro vs. afuera y el estado de mosquiteros o rociado de cada casa.</li>
           </ul>
         </div>
       </div>
 
       <div class="callout warn">
-        <strong>Transparencia sobre uso de IA:</strong> utilicé Gemini (Antigravity CLI) como apoyo técnico para programar, verificar cálculos, construir el mapa y armar esta página, bajo mi dirección continua sobre qué pruebas hacer, qué límites metodológicos respetar y cómo estructurar el modelo global. El registro cronológico completo está en <code>declaracion_uso_ia.md</code>.
+        <strong>Nota transparente sobre uso de IA:</strong> utilicé Gemini (Antigravity CLI) como apoyo técnico para programar, auditar cálculos, construir el mapa y armar esta página, manteniendo siempre mi dirección sobre qué pruebas hacer en el EDA, qué límites científicos respetar (como dejar el gradiente costero en hipótesis) y cómo estructurar y comparar el modelado global. El detalle cronológico está documentado en <code>declaracion_uso_ia.md</code>.
       </div>
     </section>
 
@@ -469,17 +744,16 @@
   <footer>
     <div class="container footer-inner">
       <span>Fuente de datos: Ahumada et al. (2023), Instituto Nacional de Salud — Proyecto VectorLink Colombia (CC BY-NC 4.0).</span>
-      <span>Paleta accesible <code>chart-palette</code> · Claro / Oscuro</span>
+      <span>Paleta accesible <code>chart-palette</code> · Modo claro y oscuro</span>
     </div>
   </footer>
 
   <!-- Lightbox para ampliar gráficas al hacer clic -->
   <div class="lightbox" id="lightbox" aria-hidden="true">
-    <img id="lightboxImg" src="" alt="Gráfica ampliada" />
+    <img id="lightboxImg" src="" alt="Imagen ampliada" />
   </div>
 
   <script>
-    // Cambio manual claro / oscuro preservando prefers-color-scheme
     const root = document.documentElement;
     document.getElementById('themeToggle').addEventListener('click', () => {
       const current = root.getAttribute('data-theme');
@@ -491,10 +765,9 @@
       }
     });
 
-    // Lightbox para ver cualquier gráfica en grande durante la sustentación
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
-    document.querySelectorAll('.figure-card img').forEach(img => {
+    document.querySelectorAll('.figure-card img, .species-card img').forEach(img => {
       img.addEventListener('click', () => {
         lightboxImg.src = img.src;
         lightboxImg.alt = img.alt;
