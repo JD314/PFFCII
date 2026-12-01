@@ -102,13 +102,30 @@
         </div>
       </div>
 
-      <h3>B. Mi modelo matemático inicial y los supuestos</h3>
+      <h3>B. Mi modelo matemático inicial, expresión exacta y justificación</h3>
       <p>
-        Representé una campaña de <strong>3 viviendas por noche durante 4 noches</strong> (<code>12 casas-noche</code>) con <strong>2 colectores por vivienda</strong> (uno adentro y uno afuera) durante 6 horas. Modelé la actividad nocturna con dos curvas Beta sobre 12 horas: afuera <code>Beta(2, 5)</code> (cubre <strong>89.06%</strong> en las primeras 6 horas) y adentro <code>Beta(3, 4)</code> (cubre <strong>65.62%</strong>).
+        En lugar de lanzar un número al aire, construí un modelo estructurado que separa lo que <strong>yo decido en el diseño</strong> (viviendas, noches y franja horaria) de lo que <strong>es incierto en la biología</strong> (abundancia, frecuencia de picadura y eficiencia de captura). Sobre una noche biológica de 12 horas (<code>t ∈ [0, 12]</code> h, de 18:00 a 06:00 h), la expresión matemática exacta que usé fue:
       </p>
 
-      <div class="formula-box">
-        Total = 12 casas-noche × N_local × theta × ( p_peri × 0.8906 + p_intra × 0.6562 )
+      <div class="formula-box" role="region" aria-label="Expresión matemática del modelo inicial">
+        <div style="font-size: 1.05rem; font-weight: 700; margin-bottom: 0.55rem;">
+          Total = 4 · <em>V</em> · <em>N</em><sub>local</sub> · <em>θ</em> · [ <em>p</em><sub>peri</sub> · ∫<sub><em>t</em><sub>1</sub></sub><sup><em>t</em><sub>2</sub></sup> <em>f</em><sub>peri</sub>(<em>t</em>) <em>dt</em> &nbsp;+&nbsp; <em>p</em><sub>intra</sub> · ∫<sub><em>t</em><sub>1</sub></sub><sup><em>t</em><sub>2</sub></sup> <em>f</em><sub>intra</sub>(<em>t</em>) <em>dt</em> ]
+        </div>
+        <div style="font-size: 0.88rem; opacity: 0.88;">
+          Con <em>V</em> = 3 viviendas y ventana [<em>t</em><sub>1</sub>, <em>t</em><sub>2</sub>] = [0, 6] h (18:00–00:00 h): &nbsp;
+          <strong>Total = 12 · <em>N</em><sub>local</sub> · <em>θ</em> · ( 0.8906 · <em>p</em><sub>peri</sub> + 0.6562 · <em>p</em><sub>intra</sub> )</strong>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Justificación de cada término del modelo:</strong>
+        <ul style="margin-top: 0.5rem; margin-bottom: 0;">
+          <li><strong><code>4 · V</code> (esfuerzo controlado = 12 casas-noche):</strong> multiplica las 4 noches de campaña por <code>V = 3</code> viviendas simultáneas; son decisiones fijas del equipo, no variables aleatorias.</li>
+          <li><strong><code>N<sub>local</sub> · θ</code> (hembras activas por vivienda-noche):</strong> del total de hembras en el radio de atracción de la vivienda (<code>N<sub>local</sub></code>), solo una fracción <code>θ = 1 / ciclo gonotrófico</code> busca sangre esa noche (si el ciclo dura de 2 a 4 días, <code>θ</code> oscila entre <code>0.25</code> y <code>0.50</code>).</li>
+          <li><strong>Separación entre <code>p<sub>peri</sub></code> y <code>p<sub>intra</sub></code>:</strong> sumar por separado afuera y adentro refleja que la capturabilidad no es igual en ambos espacios (adentro intervienen paredes, puertas y posible excito-repelencia de insecticidas/toldillos).</li>
+          <li><strong>Integrales <code>∫ f<sub>peri</sub>(t) dt</code> y <code>∫ f<sub>intra</sub>(t) dt</code> con curvas Beta:</strong> la actividad nocturna no es uniforme. Modelé el perfil horario en escala normalizada <code>u = t/12</code> con <code>Beta(2, 5)</code> afuera (moda a las 20:24 h &rarr; cubre <strong>89.06%</strong> entre 18:00 y 00:00 h) y <code>Beta(3, 4)</code> adentro (moda a las 22:48 h &rarr; cubre <strong>65.62%</strong> en esas 6 horas), capturando el desfase horario cuando las personas se acuestan.</li>
+          <li><strong>Distribuciones triangulares + Monte Carlo (100,000 corridas):</strong> sin datos previos, definir <em>mínimo, valor más probable y máximo</em> permite expresar incertidumbre asimétrica de forma transparente sin inventar desviaciones estándar, obteniendo un rango honesto (<code>P5–P95</code>) en lugar de un único número frágil.</li>
+        </ul>
       </div>
 
       <div class="table-wrap">
