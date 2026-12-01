@@ -9,8 +9,8 @@ Antes de abrir el archivo del INS, diseñé la hoja de campo que yo llevaría en
 ### Datos de la casa y la noche (se llena una vez por vivienda-noche)
 - **Identificación:** código de campaña, fecha (`AAAA-MM-DD`), municipio, localidad y código único de vivienda.
 - **Ubicación:** latitud y longitud por GPS.
-- **Equipo y tiempo real:** número de colectores, código de quien está adentro y quien está afuera, hora de inicio, hora de cierre y minutos perdidos si tocó pausar por aguacero.
-- **Entorno y protección:** si la vivienda tiene mosquiteros (MILD), rociado reciente (RRI) o ninguno; lluvia esa noche y en la semana previa; viento; cercanía a charcas o al río; presencia de animales domésticos afuera.
+- **Equipo, cebos humanos y tiempo real:** número de colectores, código único de cada cebo humano (quién está adentro y quién afuera en cada hora, más notas relevantes para evaluar si existe mayor propensión individual a recibir picaduras), hora de inicio, hora de cierre y minutos perdidos si tocó pausar por aguacero.
+- **Condiciones medioambientales y entorno:** **temperatura (°C), humedad relativa (%) y presión atmosférica (hPa)** durante la jornada, lluvia esa noche y en la semana previa, viento, cercanía a charcas o al río, presencia de animales domésticos afuera y protección de la vivienda (MILD, RRI o ninguna).
 
 ### Registro hora a hora (aspirador bucal con cebo humano protegido)
 | Hora | Colector adentro | Capturas adentro (anotar `0` si no cae nada) | Código de vial | Colector afuera | Capturas afuera (anotar `0` si no cae nada) | Código de vial | Notas (lluvia, rotación, daño) |
@@ -37,5 +37,6 @@ Antes de abrir el archivo del INS, diseñé la hoja de campo que yo llevaría en
 1. **Separación por hora y entre adentro/afuera:** aunque `eml.xml` cuenta que en campo separaron frascos por hora y por intra/peridomicilio, el archivo publicado suma todo en un solo total por evento y especie. Por eso no pude validar mis curvas horarias ni la proporción adentro vs. afuera.
 2. **Ceros explícitos:** cuando una especie no cayó en una campaña, simplemente no existe fila (`1,135` ceros ocultos), y tampoco queda anotado por qué no hubo capturas en junio.
 3. **Intervenciones de la vivienda (`MILD` vs. `RRI`):** el estudio se hizo para comparar mosquiteros contra rociado, pero esa etiqueta no está publicada en `occurrence.txt`.
-4. **Clima local real:** no hay registros de lluvia diaria, marea, humedad ni temperatura nocturna, y la elevación es solo un número fijo por municipio (`4 m` o `7 m`).
-5. **Validación de fechas al ingresar los datos:** aparecieron `15` eventos con fechas invertidas o rangos de dos meses que dejaron vacíos `eventDate`, `year` y `month`.
+4. **Condiciones medioambientales locales:** no hay registros de **temperatura, humedad relativa, presión atmosférica**, lluvia diaria ni marea, y la elevación es solo un número fijo por municipio (`4 m` o `7 m`).
+5. **Efecto individual de los cebos humanos:** no se publica el identificador de cada colector por turno, lo que impide evaluar si ciertas personas tienen mayor propensión o atracción a las picaduras.
+6. **Validación de fechas al ingresar los datos:** aparecieron `15` eventos con fechas invertidas o rangos de dos meses que dejaron vacíos `eventDate`, `year` y `month`.

@@ -29,7 +29,7 @@ Este resumen condensa en menos de dos páginas mis decisiones principales para a
 
 - **Pruebas en el EDA:** tasa de picadura (HBR), comparación en **5 cohortes** (Global, Global sin Cheté/Coteje, Cheté, Coteje, Cheté+Coteje), relación exploratoria con la cercanía a la costa, estacionalidad contrastada con lluvias históricas del **IDEAM** (clima superhúmedo + **La Niña `2020–2023`**), y pruebas de robustez (Bootstrap, Kruskal-Wallis y `5,000` permutaciones) confirmando que el efecto vivienda (`2×` a `6.6×`) sigue en pie bajo distintas métricas y filtros.
 - **Límites claros:** no puedo demostrar causalmente un gradiente ecológico costa → interior (pocas localidades interiores y sin datos de criaderos, así que queda como **hipótesis**), ni separar capturas adentro vs. afuera, ni evaluar mosquiteros vs. rociado.
-- **Si pudiera medir algo más en campo:** lluvia acumulada de los últimos 14 días, nivel del río/marea y conteos horarios separados intra/peridomicilio.
+- **Si pudiera medir algo más en campo:** condiciones medioambientales nocturnas (**temperatura, humedad relativa, presión atmosférica**, lluvia acumulada de 14 días y nivel de río/marea), datos de los **cebos humanos** para evaluar propensión individual a las picaduras, y conteos horarios separados intra/peridomicilio.
 
 ## 5. Decisiones que cambié en el camino
 
